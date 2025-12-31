@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fabric Tools">
+  <meta name="theme-color" content="#fafaf9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Fabric Tools — Aune</title>
+  
+  <!-- Inline Web App Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Fabric%20Tools%22,%22short_name%22:%22Fabric%22,%22description%22:%22GSM%20calculator%20and%20price%20converter%20for%20Aune%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23fafaf9%22,%22theme_color%22:%22%23fafaf9%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20180%27%253E%253Crect%20width%3D%27180%27%20height%3D%27180%27%20fill%3D%27%2523292524%27%20rx%3D%2740%27%2F%253E%253Ctext%20x%3D%2790%27%20y%3D%27115%27%20font-family%3D%27system-ui%27%20font-size%3D%2780%27%20font-weight%3D%27200%27%20fill%3D%27%2523fafaf9%27%20text-anchor%3D%27middle%27%253EA%253C%2Ftext%253E%253C%2Fsvg%253E%22,%22sizes%22:%22180x180%22,%22type%22:%22image/svg+xml%22}]}">
+  
+  <!-- iOS App Icons - using a proper PNG-compatible approach -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iIzI5MjUyNCIgcng9IjQwIi8+PHRleHQgeD0iOTAiIHk9IjExNSIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iODAiIGZvbnQtd2VpZ2h0PSIyMDAiIGZpbGw9IiNmYWZhZjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkE8L3RleHQ+PC9zdmc+">
+  
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      background: #fafaf9;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overscroll-behavior: none;
+    }
+    
+    body {
+      padding: env(safe-area-inset-top) 20px calc(env(safe-area-inset-bottom) + 20px) 20px;
+      padding-top: max(env(safe-area-inset-top), 16px);
+    }
+    
+    .container { 
+      max-width: 100%; 
+      margin: 0 auto;
+      padding-top: 16px;
+    }
+    
+    h1 { 
+      font-size: 28px; 
+      font-weight: 600; 
+      color: #292524; 
+      margin-bottom: 2px;
+      letter-spacing: -0.5px;
+    }
+    
+    .subtitle { 
+      color: #a8a29e; 
+      font-size: 15px; 
+      margin-bottom: 24px;
+      font-weight: 400;
+    }
+    
+    /* Tab navigation */
+    .tabs {
+      display: flex;
+      background: #e7e5e4;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #78716c;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .tab.active {
+      background: white;
+      color: #292524;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a8a29e;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    input[type="number"] {
+      font-size: 28px;
+      font-weight: 400;
+      border: none;
+      border-bottom: 2px solid #e7e5e4;
+      padding: 8px 0;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+      color: #292524;
+      border-radius: 0;
+      -webkit-appearance: none;
+    }
+    
+    input[type="number"]:focus { 
+      border-bottom-color: #292524; 
+    }
+    
+    input[type="number"].small { 
+      font-size: 22px; 
+      width: 100px; 
+    }
+    
+    input[type="number"]::placeholder {
+      color: #d6d3d1;
+    }
+    
+    select {
+      font-size: 17px;
+      font-weight: 500;
+      background: #f5f5f4;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      outline: none;
+      cursor: pointer;
+      color: #57534e;
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2378716c' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+    
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      margin-bottom: 20px;
+    }
+    
+    .input-group { flex: 1; }
+    
+    /* Mode buttons */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .mode-tab {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #f5f5f4;
+      color: #78716c;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .mode-tab.active {
+      background: #292524;
+      color: white;
+    }
+    
+    /* Results grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: #f5f5f4;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .result-cell {
+      padding: 16px;
+      background: white;
+    }
+    
+    .result-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a8a29e;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    
+    .result-value {
+      font-size: 22px;
+      font-weight: 500;
+      color: #292524;
+      letter-spacing: -0.5px;
+    }
+    
+    /* GSM result */
+    .gsm-result {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .gsm-big {
+      font-size: 44px;
+      font-weight: 500;
+      color: #292524;
+      letter-spacing: -1px;
+    }
+    
+    .gsm-unit { 
+      color: #a8a29e; 
+      margin-left: 4px;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    
+    .gsm-divider { 
+      color: #e7e5e4;
+      font-size: 24px;
+    }
+    
+    .momme-value {
+      font-size: 28px;
+      font-weight: 500;
+      color: #78716c;
+      letter-spacing: -0.5px;
+    }
+    
+    /* Category badge */
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .badge-stone { background: #f5f5f4; color: #a8a29e; }
+    .badge-sky { background: #e0f2fe; color: #0369a1; }
+    .badge-emerald { background: #d1fae5; color: #047857; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-rose { background: #ffe4e6; color: #be123c; }
+    
+    /* Sections visibility */
+    .tool-section { display: none; }
+    .tool-section.active { display: block; }
+    
+    /* Hints */
+    .hint {
+      font-size: 13px;
+      color: #a8a29e;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #a8a29e;
+      margin-top: 20px;
+      padding-bottom: 8px;
+    }
+    
+    /* Install banner */
+    .install-banner {
+      background: linear-gradient(135deg, #292524, #44403c);
+      color: white;
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .install-banner.show {
+      display: block;
+    }
+    
+    .install-banner h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .install-banner p {
+      font-size: 14px;
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+    
+    .install-banner .dismiss {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #1c1917; }
+      h1 { color: #fafaf9; }
+      .tabs { background: #292524; }
+      .tab { color: #a8a29e; }
+      .tab.active { background: #44403c; color: #fafaf9; }
+      .card { background: #292524; box-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+      input[type="number"] { color: #fafaf9; border-bottom-color: #44403c; }
+      input[type="number"]:focus { border-bottom-color: #a8a29e; }
+      input[type="number"]::placeholder { color: #57534e; }
+      select { background-color: #44403c; color: #d6d3d1; }
+      .mode-tab { background: #44403c; color: #a8a29e; }
+      .mode-tab.active { background: #fafaf9; color: #292524; }
+      .results-grid { background: #1c1917; }
+      .result-cell { background: #292524; }
+      .result-value { color: #fafaf9; }
+      .gsm-big { color: #fafaf9; }
+      .badge-stone { background: #44403c; color: #a8a29e; }
+      .hint { color: #78716c; }
+      .footer { color: #57534e; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Install prompt for Safari users -->
+    <div id="installBanner" class="install-banner">
+      <h3>📱 Install this app</h3>
+      <p>Tap the <strong>Share</strong> button below, then <strong>"Add to Home Screen"</strong> for quick access.</p>
+      <button class="dismiss" onclick="dismissInstallBanner()">Got it</button>
+    </div>
+    
+    <h1>Fabric Tools</h1>
+    <p class="subtitle">for Aune</p>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="switchTool('gsm')">GSM Calculator</button>
+      <button class="tab" onclick="switchTool('price')">Price Converter</button>
+    </div>
+    
+    <!-- GSM Calculator -->
+    <div id="gsm-tool" class="tool-section active">
+      <div class="mode-tabs">
+        <button class="mode-tab active" onclick="switchMode('dimensions')">Dimensions</button>
+        <button class="mode-tab" onclick="switchMode('momme')">Momme</button>
+        <button class="mode-tab" onclick="switchMode('linear')">Galloons</button>
+      </div>
+      
+      <div class="card">
+        <!-- Dimensions mode -->
+        <div id="mode-dimensions" class="mode-content">
+          <div class="input-row">
+            <div class="input-group">
+              <label>Length</label>
+              <input type="number" id="length" inputmode="decimal" placeholder="0" oninput="calculateGSM()">
+            </div>
+            <div class="input-group">
+              <label>Width</label>
+              <input type="number" id="width" inputmode="decimal" placeholder="0" oninput="calculateGSM()">
+            </div>
+            <select id="dimUnit" onchange="calculateGSM()">
+              <option value="cm">cm</option>
+              <option value="m">m</option>
+            </select>
+          </div>
+          <div>
+            <label>Weight (grams)</label>
+            <input type="number" id="weight" inputmode="decimal" class="small" placeholder="0" oninput="calculateGSM()">
+          </div>
+        </div>
+        
+        <!-- Momme mode -->
+        <div id="mode-momme" class="mode-content" style="display:none">
+          <label>Momme Value</label>
+          <input type="number" id="mommeInput" inputmode="decimal" class="small" placeholder="19" oninput="calculateGSM()">
+          <p class="hint">Common: 16MM (light), 19MM (medium), 22MM (heavy)</p>
+        </div>
+        
+        <!-- Linear/Galloons mode -->
+        <div id="mode-linear" class="mode-content" style="display:none">
+          <div class="input-row">
+            <div class="input-group">
+              <label>Trim Width</label>
+              <input type="number" id="trimWidth" inputmode="decimal" placeholder="33" oninput="calculateGSM()">
+            </div>
+            <select id="trimUnit" onchange="calculateGSM()">
+              <option value="cm">cm</option>
+              <option value="m">m</option>
+            </select>
+          </div>
+          <div>
+            <label>Linear Weight (g/m)</label>
+            <input type="number" id="linearWeight" inputmode="decimal" class="small" placeholder="33.4" oninput="calculateGSM()">
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="gsm-result">
+          <div>
+            <span id="gsmValue" class="gsm-big">—</span>
+            <span class="gsm-unit">GSM</span>
+          </div>
+          <span class="gsm-divider">≈</span>
+          <div>
+            <span id="mommeValue" class="momme-value">—</span>
+            <span class="gsm-unit">MM</span>
+          </div>
+        </div>
+        <span id="categoryBadge" class="badge badge-stone">—</span>
+      </div>
+    </div>
+    
+    <!-- Price Converter -->
+    <div id="price-tool" class="tool-section">
+      <div class="card">
+        <label>Enter Price</label>
+        <div class="input-row">
+          <div class="input-group">
+            <input type="number" id="price" inputmode="decimal" value="9" oninput="calculatePrice()">
+          </div>
+          <select id="currency" onchange="calculatePrice()">
+            <option value="USD">$</option>
+            <option value="EUR">€</option>
+          </select>
+          <select id="unit" onchange="calculatePrice()">
+            <option value="yard">yd</option>
+            <option value="meter">m</option>
+          </select>
+        </div>
+        <label>Exchange Rate (€ per $1)</label>
+        <input type="number" id="exchangeRate" inputmode="decimal" class="small" value="0.92" step="0.01" oninput="calculatePrice()">
+      </div>
+      
+      <div class="card results-card">
+        <div class="results-grid">
+          <div class="result-cell">
+            <div class="result-label">USD / yard</div>
+            <div class="result-value" id="usdYard">$9.00</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">USD / meter</div>
+            <div class="result-value" id="usdMeter">$9.84</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">EUR / yard</div>
+            <div class="result-value" id="eurYard">€8.28</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">EUR / meter</div>
+            <div class="result-value" id="eurMeter">€9.05</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <p class="footer">1 Momme = 4.34 GSM · 1 yard = 0.9144 m</p>
+  </div>
+
+  <script>
+    const MOMME_TO_GSM = 4.340;
+    const YARD_TO_METER = 0.9144;
+    let currentMode = 'dimensions';
+
+    function switchTool(tool) {
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', (tool === 'gsm' && i === 0) || (tool === 'price' && i === 1));
+      });
+      document.getElementById('gsm-tool').classList.toggle('active', tool === 'gsm');
+      document.getElementById('price-tool').classList.toggle('active', tool === 'price');
+      if (tool === 'price') calculatePrice();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        t.classList.toggle('active', t.textContent.toLowerCase().includes(mode.substring(0, 3)));
+      });
+      document.querySelectorAll('.mode-content').forEach(c => c.style.display = 'none');
+      document.getElementById('mode-' + mode).style.display = 'block';
+      calculateGSM();
+    }
+
+    function calculateGSM() {
+      let gsm = 0;
+      
+      if (currentMode === 'dimensions') {
+        const length = parseFloat(document.getElementById('length').value) || 0;
+        const width = parseFloat(document.getElementById('width').value) || 0;
+        const weight = parseFloat(document.getElementById('weight').value) || 0;
+        const unit = document.getElementById('dimUnit').value;
+        
+        if (length && width && weight) {
+          const lengthM = unit === 'cm' ? length / 100 : length;
+          const widthM = unit === 'cm' ? width / 100 : width;
+          const area = lengthM * widthM;
+          gsm = weight / area;
+        }
+      } else if (currentMode === 'momme') {
+        const momme = parseFloat(document.getElementById('mommeInput').value) || 0;
+        gsm = momme * MOMME_TO_GSM;
+      } else {
+        const trimWidth = parseFloat(document.getElementById('trimWidth').value) || 0;
+        const linearWeight = parseFloat(document.getElementById('linearWeight').value) || 0;
+        const unit = document.getElementById('trimUnit').value;
+        
+        if (trimWidth && linearWeight) {
+          const widthM = unit === 'cm' ? trimWidth / 100 : trimWidth;
+          gsm = linearWeight / widthM;
+        }
+      }
+
+      const mommeEq = gsm / MOMME_TO_GSM;
+      
+      document.getElementById('gsmValue').textContent = gsm > 0 ? gsm.toFixed(1) : '—';
+      document.getElementById('mommeValue').textContent = mommeEq > 0 ? mommeEq.toFixed(1) : '—';
+      
+      const badge = document.getElementById('categoryBadge');
+      if (gsm === 0) {
+        badge.textContent = '—';
+        badge.className = 'badge badge-stone';
+      } else if (gsm < 100) {
+        badge.textContent = 'Lightweight';
+        badge.className = 'badge badge-sky';
+      } else if (gsm < 200) {
+        badge.textContent = 'Medium';
+        badge.className = 'badge badge-emerald';
+      } else if (gsm < 300) {
+        badge.textContent = 'Medium-Heavy';
+        badge.className = 'badge badge-amber';
+      } else {
+        badge.textContent = 'Heavy';
+        badge.className = 'badge badge-rose';
+      }
+    }
+
+    function calculatePrice() {
+      const p = parseFloat(document.getElementById('price').value) || 0;
+      const currency = document.getElementById('currency').value;
+      const unit = document.getElementById('unit').value;
+      const rate = parseFloat(document.getElementById('exchangeRate').value) || 0.92;
+
+      let usdYard, usdMeter, eurYard, eurMeter;
+
+      if (currency === 'USD' && unit === 'yard') {
+        usdYard = p;
+        usdMeter = p / YARD_TO_METER;
+        eurYard = p * rate;
+        eurMeter = (p / YARD_TO_METER) * rate;
+      } else if (currency === 'USD' && unit === 'meter') {
+        usdMeter = p;
+        usdYard = p * YARD_TO_METER;
+        eurMeter = p * rate;
+        eurYard = p * YARD_TO_METER * rate;
+      } else if (currency === 'EUR' && unit === 'yard') {
+        eurYard = p;
+        eurMeter = p / YARD_TO_METER;
+        usdYard = p / rate;
+        usdMeter = (p / YARD_TO_METER) / rate;
+      } else {
+        eurMeter = p;
+        eurYard = p * YARD_TO_METER;
+        usdMeter = p / rate;
+        usdYard = (p * YARD_TO_METER) / rate;
+      }
+
+      document.getElementById('usdYard').textContent = '$' + usdYard.toFixed(2);
+      document.getElementById('usdMeter').textContent = '$' + usdMeter.toFixed(2);
+      document.getElementById('eurYard').textContent = '€' + eurYard.toFixed(2);
+      document.getElementById('eurMeter').textContent = '€' + eurMeter.toFixed(2);
+    }
+
+    // Install banner logic
+    function showInstallBanner() {
+      const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+      const dismissed = localStorage.getItem('installBannerDismissed');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      
+      if (isIOS && !isStandalone && !dismissed) {
+        document.getElementById('installBanner').classList.add('show');
+      }
+    }
+    
+    function dismissInstallBanner() {
+      document.getElementById('installBanner').classList.remove('show');
+      localStorage.setItem('installBannerDismissed', 'true');
+    }
+
+    // Initialize
+    calculatePrice();
+    showInstallBanner();
+    
+    // Prevent pull-to-refresh and bounce effects
+    document.body.addEventListener('touchmove', function(e) {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    
+    // iOS scroll fix
+    document.addEventListener('touchstart', function() {}, { passive: true });
+  </script>
+</body>
+</html>
